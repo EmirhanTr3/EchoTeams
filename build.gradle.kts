@@ -38,6 +38,7 @@ tasks {
 
     shadowJar {
         archiveClassifier = ""
+        relocate("cat.emir.echolib", "cat.emir.echoteams.echolib")
     }
 }
 

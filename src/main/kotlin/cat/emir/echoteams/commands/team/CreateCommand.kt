@@ -1,8 +1,11 @@
 package cat.emir.echoteams.commands.team
 
 import cat.emir.echolib.command.PluginSubCommand
-import cat.emir.echolib.extensions.toComponent
+import cat.emir.echolib.command.getPlayer
+import cat.emir.echoteams.ColorConstants
 import cat.emir.echoteams.EchoTeams
+import cat.emir.echoteams.teams.TeamException
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import io.papermc.paper.command.brigadier.CommandSourceStack
@@ -12,12 +15,23 @@ class CreateCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
     override fun getCommand(): LiteralArgumentBuilder<CommandSourceStack> {
         return command("create") {
             requires { it.sender.hasPermission("echoteams.create") }
-            executes(::execute)
+            argument("name", StringArgumentType.string()) {
+                executes(::execute)
+            }
         }
     }
 
     fun execute(ctx: CommandContext<CommandSourceStack>): Int {
-        ctx.source.sender.sendMessage("works".toComponent())
+        val player = ctx.getPlayer() ?: return 1
+        val name = StringArgumentType.getString(ctx, "name")
+
+        val team = TeamException.handle(player) {
+            plugin.teamManager.new(name, player)
+        } ?: return 1
+
+        player.sendRichMessage("<primary>You have created the team <secondary>${team.name}</secondary>!</primary>",
+            ColorConstants.all())
+
         return 1
     }
 }

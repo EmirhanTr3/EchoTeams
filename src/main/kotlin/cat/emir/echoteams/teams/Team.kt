@@ -17,10 +17,11 @@ class Team(
     var tagColor: TextColor = TextColor.color(255, 255, 255),
     var tagStyle: TagStyle = TagStyle.ROUND,
     var tagUnlocked: Boolean = false,
+    var tagEnabled: Boolean = false,
     @JvmField var maxMembers: Int = 6,
     var pvpEnabled: Boolean = false,
     val allies: MutableSet<Team>,
-    var createdAt: Instant
+    val createdAt: Instant
 ) {
     val plugin = EchoTeams.instance
     private val database = plugin.teamDatabase
@@ -72,10 +73,10 @@ class Team(
         private fun checkNameRules(name: String) {
             val plugin = EchoTeams.instance
             val rootNode = plugin.config.rootNode
-            if (name.length < rootNode.node("create", "min_length").int) throw TeamException.Create.tooShort()
-            if (name.length > rootNode.node("create", "max_length").int) throw TeamException.Create.tooLong()
-            if (!name.matches(Regex(rootNode.node("create", "regex").string!!))) throw TeamException.Create.invalidCharacters()
-            if (rootNode.node("unique_name").boolean) {
+            if (name.length < rootNode.node("name", "min_length").int) throw TeamException.Create.tooShort()
+            if (name.length > rootNode.node("name", "max_length").int) throw TeamException.Create.tooLong()
+            if (!name.matches(Regex(rootNode.node("name", "regex").string!!))) throw TeamException.Create.invalidCharacters()
+            if (rootNode.node("name", "unique").boolean) {
                 if (plugin.teamDatabase.teams.values.any { it.name == name }) throw TeamException.nameAlreadyExists()
             }
         }
@@ -273,6 +274,16 @@ class Team(
 
         tagUnlocked = true
         database.updateTagUnlocked(this, true)
+    }
+
+    @Throws(TeamException::class)
+    fun toggleTag(player: OfflinePlayer? = null, toggle: Boolean) {
+        if (player != null && checkIfInTeam(player)) {
+            if (!isOwner(player)) throw TeamException.requiresOwner()
+        }
+
+        tagEnabled = toggle
+        database.updateTagEnabled(this, toggle)
     }
 
     @Throws(TeamException::class)

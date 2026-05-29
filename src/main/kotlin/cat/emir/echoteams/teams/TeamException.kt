@@ -1,5 +1,11 @@
 package cat.emir.echoteams.teams
 
+import cat.emir.echoteams.ColorConstants
+import cat.emir.echoteams.EchoTeams
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
+import org.bukkit.command.CommandSender
+
 class TeamException(val reason: Reason, message: String) : Exception(message) {
 
     enum class Reason {
@@ -28,6 +34,32 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
     }
 
     companion object {
+        inline fun <T> handle(sender: CommandSender, function: () -> T): T? {
+            return handle(sender, emptyList(), function)
+        }
+
+        inline fun <T> handle(
+            sender: CommandSender,
+            data: List<Pair<String, String>>,
+            function: () -> T
+        ): T? {
+            try {
+                return function()
+            } catch (error: TeamException) {
+                val message =
+                    EchoTeams.instance.lang.rootNode.node(error.reason.name).string ?: error.message ?: "unknown error"
+
+                val resolvers = mutableListOf(ColorConstants.all())
+
+                for (pair in data) {
+                    resolvers.add(Placeholder.unparsed(pair.first, pair.second))
+                }
+
+                sender.sendRichMessage(message, TagResolver.resolver(resolvers))
+                return null
+            }
+        }
+
         fun notInTeam() =
             TeamException(Reason.NOT_IN_TEAM, "target is not a part of this team")
         fun alreadyInATeam() =

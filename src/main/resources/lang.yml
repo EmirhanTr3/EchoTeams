@@ -1,0 +1,22 @@
+NOT_IN_TEAM: "<target> is not in a team."
+ALREADY_IN_A_TEAM: "<target> is already in a team."
+CANNOT_EXECUTE_ON_OWNER: "You cannot do this on the owner of the team."
+CANNOT_EXECUTE_ON_ADMIN: "You cannot do this on an admin of the team."
+CANNOT_EXECUTE_ON_MEMBER: "You cannot do this on a member of the team."
+CANNOT_EXECUTE_ON_ADMIN_AS_ADMIN: "You cannot do this on another admin of the team."
+
+REQUIRES_OWNER: "You have to be the owner of this team to execute this command."
+REQUIRES_ADMIN_OR_OWNER: "You have to be an admin of this team to execute this command."
+
+CREATE_TOO_SHORT: "Team name cannot be less then <min> characters."
+CREATE_TOO_LONG: "Team name cannot be more then <max> characters."
+CREATE_INVALID_CHARACTERS: "Team name cannot contain invalid characters."
+
+NAME_ALREADY_EXISTS: "A team with this name already exists."
+
+INVITE_ALREADY_INVITED: "<target_team> is already invited to the team."
+INVITE_NOT_INVITED: "You are not invited to this team."
+
+ALLY_ALREADY_ALLIED: "Your team is already allied with <target_team>."
+ALLY_ALREADY_REQUESTED: "<target_team> already has a pending ally request."
+ALLY_NOT_ALLIED: "Your team is not allied with <target_team>"

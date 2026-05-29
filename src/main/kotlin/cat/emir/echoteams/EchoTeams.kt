@@ -13,12 +13,14 @@ class EchoTeams : EchoPlugin() {
     }
 
     val config = PluginConfig(this, "config.yml")
+    val lang = PluginConfig(this, "lang.yml")
     val teamDatabase = TeamDatabase(this)
     val teamManager = TeamManager(this)
 
     override fun onEnable() {
         instance = this
         config.load()
+        lang.load()
         teamDatabase.load()
 
         CommandLib.registerCommands(this, "cat.emir.echoteams.commands")

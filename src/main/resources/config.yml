@@ -1,10 +1,13 @@
-create:
+name:
   min_length: 3
   max_length: 7
   regex: "[A-z0-9]+"
+  unique: false
 
-unique_name: false
 max_members: 6
 
 tag:
   format: "<start><name><end>"
+
+shop:
+  enabled: true
