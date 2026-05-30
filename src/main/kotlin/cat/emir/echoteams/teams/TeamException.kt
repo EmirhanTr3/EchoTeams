@@ -1,6 +1,6 @@
 package cat.emir.echoteams.teams
 
-import cat.emir.echoteams.ColorConstants
+import cat.emir.echolib.theme.ThemeManager
 import cat.emir.echoteams.EchoTeams
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
@@ -46,10 +46,11 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
             try {
                 return function()
             } catch (error: TeamException) {
-                val message =
-                    EchoTeams.instance.lang.rootNode.node(error.reason.name).string ?: error.message ?: "unknown error"
+                val message = EchoTeams.instance.lang.getOrNull(error.reason.name)
+                    ?: error.message
+                    ?: "<fatal>Missing message for error ${error.reason.name}.</fatal>"
 
-                val resolvers = mutableListOf(ColorConstants.all())
+                val resolvers = mutableListOf(ThemeManager.instance.createTagResolver())
 
                 for (pair in data) {
                     resolvers.add(Placeholder.unparsed(pair.first, pair.second))

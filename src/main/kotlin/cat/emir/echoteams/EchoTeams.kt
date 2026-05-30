@@ -1,9 +1,11 @@
 package cat.emir.echoteams
 
 import cat.emir.echolib.EchoPlugin
+import cat.emir.echolib.Language
 import cat.emir.echolib.PluginConfig
 import cat.emir.echolib.command.CommandLib
 import cat.emir.echolib.event.EventLoader
+import cat.emir.echolib.theme.ThemeManager
 import cat.emir.echoteams.database.TeamDatabase
 import cat.emir.echoteams.teams.TeamManager
 
@@ -13,7 +15,7 @@ class EchoTeams : EchoPlugin() {
     }
 
     val config = PluginConfig(this, "config.yml")
-    val lang = PluginConfig(this, "lang.yml")
+    val lang = Language(this, "lang.yml")
     val teamDatabase = TeamDatabase(this)
     val teamManager = TeamManager(this)
 
@@ -23,7 +25,30 @@ class EchoTeams : EchoPlugin() {
         lang.load()
         teamDatabase.load()
 
+        ThemeManager.builder(this)
+            .addColor("primary", 0xF4A261)
+            .addColor("secondary", 0xFFD59D)
+            .addColor("success", 0x6EEB83)
+            .addColor("warning", 0xFFCC3F)
+            .addColor("error", 0xF06D78)
+            .addColor("fatal", 0xC2404B)
+            .build()
+
         CommandLib.registerCommands(this, "cat.emir.echoteams.commands")
         EventLoader.registerEvents(this, "cat.emir.echoteams.events")
+    }
+
+    /**
+     * @return time it took to reload
+     */
+    fun reload(): Long {
+        val start = System.currentTimeMillis()
+
+        config.load()
+        lang.load()
+
+        val time = System.currentTimeMillis() - start
+        logger.info("Reloaded in ${time}ms")
+        return time
     }
 }

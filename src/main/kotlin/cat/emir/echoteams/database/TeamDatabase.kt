@@ -29,7 +29,7 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
             tag_color VARCHAR(16) NOT NULL,
             tag_style VARCHAR(32) NOT NULL,
             tag_unlocked BOOLEAN NOT NULL,
-            tag_enabled BOOLEAN NOT NULL
+            tag_enabled BOOLEAN NOT NULL,
             max_members INTEGER NOT NULL,
             pvp_enabled BOOLEAN NOT NULL,
             allies TEXT NOT NULL,

@@ -17,7 +17,7 @@ repositories {
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     paperLibrary("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
-    implementation("cat.emir:EchoLib:1.0.2")
+    implementation("cat.emir:EchoLib:1.0.3")
     paperLibrary("org.spongepowered:configurate-yaml:4.1.2")
     paperLibrary("io.github.classgraph:classgraph:4.8.179")
     paperLibrary("com.h2database:h2:2.3.232")

@@ -29,6 +29,12 @@ class Team(
     private val invites = mutableSetOf<UUID>()
     private val allyRequests = mutableSetOf<Team>()
 
+    /**
+     * also returns true if shop is disabled
+     */
+    val isTagUnlocked: Boolean
+        get() = tagUnlocked || !plugin.config.rootNode.node("shop", "enabled").boolean
+
     class TagStyle(val key: String, val start: String, val end: String) {
         companion object {
             val ROUND = TagStyle("ROUND", "(", ")")
