@@ -46,7 +46,7 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
             try {
                 return function()
             } catch (error: TeamException) {
-                val message = EchoTeams.instance.lang.getOrNull(error.reason.name)
+                val message = EchoTeams.instance.lang.getOrNull("errors.${error.reason.name.lowercase()}")
                     ?: error.message
                     ?: "<fatal>Missing message for error ${error.reason.name}.</fatal>"
 

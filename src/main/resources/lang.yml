@@ -1,25 +1,30 @@
 # If one of these are missing it uses the default from plugin.
 # Meaning these are basically an override for the default messages.
 
-NOT_IN_TEAM: "<fatal><target></fatal> <error>is not in a team.</error>"
-ALREADY_IN_A_TEAM: "<fatal><target></fatal> <error>is already in a team.</error>"
-CANNOT_EXECUTE_ON_OWNER: "<error>You cannot do this on the owner of the team.</error>"
-CANNOT_EXECUTE_ON_ADMIN: "<error>You cannot do this on an admin of the team.</error>"
-CANNOT_EXECUTE_ON_MEMBER: "<error>You cannot do this on a member of the team.</error>"
-CANNOT_EXECUTE_ON_ADMIN_AS_ADMIN: "<error>You cannot do this on another admin of the team.</error>"
+errors:
+  not_in_team: "<fatal><target></fatal> <error>is not in a team.</error>"
+  already_in_a_team: "<fatal><target></fatal> <error>is already in a team.</error>"
+  cannot_execute_on_owner: "<error>You cannot do this on the owner of the team.</error>"
+  cannot_execute_on_admin: "<error>You cannot do this on an admin of the team.</error>"
+  cannot_execute_on_member: "<error>You cannot do this on a member of the team.</error>"
+  cannot_execute_on_admin_as_admin: "<error>You cannot do this on another admin of the team.</error>"
 
-REQUIRES_OWNER: "<error>You have to be the owner of this team to execute this command.</error>"
-REQUIRES_ADMIN_OR_OWNER: "<error>You have to be an admin of this team to execute this command.</error>"
+  requires_owner: "<error>You have to be the owner of this team to execute this command.</error>"
+  requires_admin_or_owner: "<error>You have to be an admin of this team to execute this command.</error>"
 
-CREATE_TOO_SHORT: "<error>Team name cannot be less then <fatal><min></fatal> characters.</error>"
-CREATE_TOO_LONG: "<error>Team name cannot be more then <fatal><max></fatal> characters.</error>"
-CREATE_INVALID_CHARACTERS: "<error>Team name cannot contain invalid characters.</error>"
+  create_too_short: "<error>Team name cannot be less then <fatal><min></fatal> characters.</error>"
+  create_too_long: "<error>Team name cannot be more then <fatal><max></fatal> characters.</error>"
+  create_invalid_characters: "<error>Team name cannot contain invalid characters.</error>"
 
-NAME_ALREADY_EXISTS: "<error>A team with this name already exists.</error>"
+  name_already_exists: "<error>A team with this name already exists.</error>"
 
-INVITE_ALREADY_INVITED: "<fatal><target_team></fatal> <error>is already invited to the team.</error>"
-INVITE_NOT_INVITED: "<error>You are not invited to this team.</error>"
+  invite_already_invited: "<fatal><target_team></fatal> <error>is already invited to the team.</error>"
+  invite_not_invited: "<error>You are not invited to this team.</error>"
 
-ALLY_ALREADY_ALLIED: "<error>Your team is already allied with <fatal><target_team></fatal>.</error>"
-ALLY_ALREADY_REQUESTED: "<fatal><target_team></fatal> <error>already has a pending ally request.</error>"
-ALLY_NOT_ALLIED: "<error>Your team is not allied with <fatal><target_team></fatal></error>"
+  ally_already_allied: "<error>Your team is already allied with <fatal><target_team></fatal>.</error>"
+  ally_already_requested: "<fatal><target_team></fatal> <error>already has a pending ally request.</error>"
+  ally_not_allied: "<error>Your team is not allied with <fatal><target_team></fatal></error>"
+
+  team_not_found_name: "<error>Team not found with name <fatal><team></fatal>.</error>"
+
+create_success: "<primary>You have created team <secondary><team></secondary>!</primary>"

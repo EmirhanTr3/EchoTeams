@@ -11,3 +11,9 @@ tag:
 
 shop:
   enabled: true
+
+  # <amount> coins given (per online player)? every <interval> ticks
+  coins:
+    interval: 200
+    amount: 1
+    per_online_player: true

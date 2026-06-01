@@ -15,18 +15,33 @@ class TestCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
         return command("test") {
             requires { it.sender.hasPermission("echoteams.admin") }
             subcommand("lang") {
+                subcommand("error") {
+                    subcommand("all") {
+                        executes(::testLangErrorAll)
+                    }
+                    argument("key", StringArgumentType.word()) {
+                        executes(::testLangErrorKey)
+                        suggests { _, builder ->
+                            TeamException.Reason.entries
+                                .map { it.name }
+                                .filter { it.startsWith(builder.remaining, true) }
+                                .forEach { builder.suggest(it) }
+
+                            builder.buildFuture()
+                        }
+                    }
+                }
                 subcommand("all") {
                     executes(::testLangAll)
                 }
                 argument("key", StringArgumentType.word()) {
                     executes(::testLangKey)
-                    suggests { context, builder ->
-                        TeamException.Reason.entries
-                            .map { it.name }
-                            .filter { it.startsWith(builder.remaining, true) }
-                            .forEach { builder.suggest(it) }
+                    suggests { _, builder ->
+                        plugin.lang.all.forEach {
+                            builder.suggest(it.key)
+                        }
 
-                        return@suggests builder.buildFuture()
+                        builder.buildFuture()
                     }
                 }
             }
@@ -34,10 +49,31 @@ class TestCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
     }
 
     fun testLangAll(ctx: CommandContext<CommandSourceStack>): Int {
+        plugin.lang.all.forEach {
+            ctx.source.sender.sendMessage("<success>${it.key}:</success> ${it.value}".toComponent())
+        }
+
+        return 1
+    }
+
+    fun testLangKey(ctx: CommandContext<CommandSourceStack>): Int {
+        val key = StringArgumentType.getString(ctx, "key")
+
+        if (plugin.lang.all[key] == null) {
+            ctx.source.sender.sendMessage("<error>Invalid key.</error>".toComponent())
+            return 1
+        }
+
+        ctx.source.sender.sendMessage("<success>$key:</success> ${plugin.lang.all[key]}".toComponent())
+
+        return 1
+    }
+
+    fun testLangErrorAll(ctx: CommandContext<CommandSourceStack>): Int {
         plugin.lang.load()
 
         TeamException.Reason.entries.forEach {
-            val message = plugin.lang.getOrNull(it.name) ?: "missing message"
+            val message = plugin.lang.getOrNull("errors.${it.name.lowercase()}") ?: "missing message"
 
             ctx.source.sender.sendMessage("<success>${it.name}:</success> $message".toComponent())
         }
@@ -45,7 +81,7 @@ class TestCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
         return 1
     }
 
-    fun testLangKey(ctx: CommandContext<CommandSourceStack>): Int {
+    fun testLangErrorKey(ctx: CommandContext<CommandSourceStack>): Int {
         plugin.lang.load()
 
         val key = try {
@@ -55,7 +91,7 @@ class TestCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             return 1
         }.name
 
-        val message = plugin.lang.getOrNull(key) ?: "missing message"
+        val message = plugin.lang.getOrNull("errors.${key.lowercase()}") ?: "missing message"
 
         ctx.source.sender.sendMessage("<success>${key}:</success> $message".toComponent())
         return 1

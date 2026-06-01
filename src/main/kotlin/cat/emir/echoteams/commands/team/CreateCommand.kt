@@ -2,7 +2,6 @@ package cat.emir.echoteams.commands.team
 
 import cat.emir.echolib.command.PluginSubCommand
 import cat.emir.echolib.command.getPlayer
-import cat.emir.echolib.extensions.toComponent
 import cat.emir.echoteams.EchoTeams
 import cat.emir.echoteams.teams.TeamException
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -33,7 +32,7 @@ class CreateCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             plugin.teamManager.new(name, player)
         } ?: return 1
 
-        player.sendMessage("<primary>You have created team <secondary>${team.name}</secondary>!</primary>".toComponent())
+        player.sendMessage(plugin.lang.get("create_success", listOf("team" to team.name)))
 
         return 1
     }
