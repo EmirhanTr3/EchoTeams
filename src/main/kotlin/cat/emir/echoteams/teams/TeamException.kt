@@ -19,22 +19,37 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
         REQUIRES_OWNER,
         REQUIRES_ADMIN_OR_OWNER,
 
+        NAME_ALREADY_EXISTS,
+
         CREATE_TOO_SHORT,
         CREATE_TOO_LONG,
         CREATE_INVALID_CHARACTERS,
 
-        NAME_ALREADY_EXISTS,
+        LEAVE_CANNOT_OWNER,
 
         INVITE_ALREADY_INVITED,
         INVITE_NOT_INVITED,
+        INVITE_TEAM_FULL,
 
         ALLY_ALREADY_ALLIED,
         ALLY_ALREADY_REQUESTED,
         ALLY_NOT_ALLIED
     }
 
+    class HandleResult<T>(val status: Status, val data: T?) {
+        enum class Status {
+            SUCCESS, ERROR
+        }
+
+        val isSuccessful: Boolean
+            get() = status == Status.SUCCESS
+
+        val isError: Boolean
+            get() = status == Status.ERROR
+    }
+
     companion object {
-        inline fun <T> handle(sender: CommandSender, function: () -> T): T? {
+        inline fun <T> handle(sender: CommandSender, function: () -> T): HandleResult<T> {
             return handle(sender, emptyList(), function)
         }
 
@@ -42,9 +57,9 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
             sender: CommandSender,
             data: List<Pair<String, String>>,
             function: () -> T
-        ): T? {
+        ): HandleResult<T> {
             try {
-                return function()
+                return HandleResult(HandleResult.Status.SUCCESS, function())
             } catch (error: TeamException) {
                 val message = EchoTeams.instance.lang.getOrNull("errors.${error.reason.name.lowercase()}")
                     ?: error.message
@@ -57,7 +72,7 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
                 }
 
                 sender.sendRichMessage(message, TagResolver.resolver(resolvers))
-                return null
+                return HandleResult(HandleResult.Status.ERROR, null)
             }
         }
 
@@ -88,10 +103,17 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
         }
     }
 
+    class Leave {
+        companion object {
+            fun cannotLeaveAsOwner() = TeamException(Reason.LEAVE_CANNOT_OWNER, "owner of the team cannot leave the team")
+        }
+    }
+
     class Invite {
         companion object {
             fun alreadyInvited() = TeamException(Reason.INVITE_ALREADY_INVITED, "target is already invited")
             fun notInvited() = TeamException(Reason.INVITE_NOT_INVITED, "target is not invited")
+            fun teamFull() = TeamException(Reason.INVITE_TEAM_FULL, "target team is full")
         }
     }
 

@@ -8,6 +8,8 @@ max_members: 6
 
 tag:
   format: "<start><name><end>"
+  # controls if the tag should be able to be different from the team name
+  independent: false
 
 shop:
   enabled: true

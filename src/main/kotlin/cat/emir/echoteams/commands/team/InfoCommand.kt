@@ -52,7 +52,7 @@ class InfoCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
         val team = player.team
 
         if (team == null) {
-            player.sendMessage(plugin.lang.get(TeamException.Reason.NOT_IN_TEAM.name).toComponent(
+            player.sendMessage(plugin.lang.get("errors." + TeamException.Reason.NOT_IN_TEAM.name).toComponent(
                 Placeholder.unparsed("target", player.name)
             ))
             return null
@@ -100,21 +100,21 @@ class InfoCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             }
             ${
                 if (team.members.isNotEmpty())
-                    "<primary>Members ${team.members.size}: <secondary>${team.members.joinToString(", ") { plugin.server.getOfflinePlayer(it).name.toString() }}</secondary></primary>"
+                    "<primary>Members (${team.members.size}): <secondary>${team.members.joinToString(", ") { plugin.server.getOfflinePlayer(it).name.toString() }}</secondary></primary>"
                 else
                     "<primary>Members (0): <secondary>None</secondary></primary>"
             }
             <primary>Coins: <secondary>${DecimalFormat("#,###").format(team.coins.roundToLong())}</secondary></primary>
             ${
                 if (team.isTagUnlocked) 
-                    "<primary>Tag: <secondary><${team.tagColor.asHexString()}>${team.tagStyle.start}${team.tag}${team.tagStyle.end}</${team.tagColor.asHexString()}></secondary></primary>"
+                    "<primary>Tag: <secondary>${team.fullTag}</secondary></primary>"
                 else
                     "<primary>Tag: <error>Locked</error></primary>"
             }
             <primary>Pvp: <secondary>${if (team.pvpEnabled) "<success>Enabled</success>" else "<error>Disabled</error>"}</secondary></primary>
             ${
                 if (team.allies.isNotEmpty())
-                    "<primary>Allies ${team.allies.size}: <secondary>${team.allies.joinToString(", ") { it.name }}</secondary></primary>"
+                    "<primary>Allies (${team.allies.size}): <secondary>${team.allies.joinToString(", ") { it.name }}</secondary></primary>"
                 else
                     "<primary>Allies (0): <secondary>None</secondary></primary>"
             }

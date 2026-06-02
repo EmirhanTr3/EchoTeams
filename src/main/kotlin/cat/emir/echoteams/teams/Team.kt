@@ -35,6 +35,9 @@ class Team(
     val isTagUnlocked: Boolean
         get() = tagUnlocked || !plugin.config.rootNode.node("shop", "enabled").boolean
 
+    val fullTag: String
+        get() = "<${tagColor.asHexString()}>${tagStyle.start}$tag${tagStyle.end}</${tagColor.asHexString()}>"
+
     class TagStyle(val key: String, val start: String, val end: String) {
         companion object {
             val ROUND = TagStyle("ROUND", "(", ")")
@@ -65,7 +68,7 @@ class Team(
 
     @Throws(TeamException::class)
     private fun checkIfInTeam(target: OfflinePlayer): Boolean {
-        if (isInTeam(target)) throw TeamException.notInTeam()
+        if (!isInTeam(target)) throw TeamException.notInTeam()
         return true
     }
 
@@ -129,6 +132,10 @@ class Team(
 
         this.name = name
         database.updateName(this, name)
+        if (!plugin.config.rootNode.node("tag", "independent").boolean) {
+            this.tag = name
+            database.updateTag(this, name)
+        }
     }
 
     @Throws(TeamException::class)
@@ -194,11 +201,27 @@ class Team(
     }
 
     @Throws(TeamException::class)
+    fun leave(player: OfflinePlayer) {
+        if (player.team == null) throw TeamException.notInTeam()
+        checkIfInTeam(player)
+        if (isOwner(player)) throw TeamException.Leave.cannotLeaveAsOwner()
+
+        if (isAdmin(player)) {
+            admins -= player.uniqueId
+            database.updateAdmins(this)
+        } else {
+            members -= player.uniqueId
+            database.updateMembers(this)
+        }
+    }
+
+    @Throws(TeamException::class)
     fun invite(player: OfflinePlayer? = null, target: OfflinePlayer) {
         if (target.team != null) throw TeamException.alreadyInATeam()
         if (player != null && checkIfInTeam(player)) {
             if (!canModerate(player)) throw TeamException.requiresAdminOrOwner()
         }
+        if (size >= maxMembers) throw TeamException.Invite.teamFull()
         if (invites.contains(target.uniqueId)) throw TeamException.Invite.alreadyInvited()
 
         invites.add(target.uniqueId)
@@ -207,6 +230,7 @@ class Team(
     @Throws(TeamException::class)
     fun acceptInvite(target: OfflinePlayer) {
         if (target.team != null) throw TeamException.alreadyInATeam()
+        if (size >= maxMembers) throw TeamException.Invite.teamFull()
         if (!invites.contains(target.uniqueId)) throw TeamException.Invite.notInvited()
 
         invites.remove(target.uniqueId)

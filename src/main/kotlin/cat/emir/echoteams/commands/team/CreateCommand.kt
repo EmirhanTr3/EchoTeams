@@ -30,9 +30,9 @@ class CreateCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             "max" to plugin.config.rootNode.node("name", "max_length").int.toString()
         )) {
             plugin.teamManager.new(name, player)
-        } ?: return 1
+        }.data ?: return 1
 
-        player.sendMessage(plugin.lang.get("create_success", listOf("team" to team.name)))
+        player.sendMessage(plugin.lang.get("create_success", listOf("name" to team.name)))
 
         return 1
     }

@@ -2,7 +2,7 @@
 # Meaning these are basically an override for the default messages.
 
 errors:
-  not_in_team: "<fatal><target></fatal> <error>is not in a team.</error>"
+  not_in_team: "<fatal><target></fatal> <error>is not in the team.</error>"
   already_in_a_team: "<fatal><target></fatal> <error>is already in a team.</error>"
   cannot_execute_on_owner: "<error>You cannot do this on the owner of the team.</error>"
   cannot_execute_on_admin: "<error>You cannot do this on an admin of the team.</error>"
@@ -12,14 +12,17 @@ errors:
   requires_owner: "<error>You have to be the owner of this team to execute this command.</error>"
   requires_admin_or_owner: "<error>You have to be an admin of this team to execute this command.</error>"
 
+  name_already_exists: "<error>A team with this name already exists.</error>"
+
   create_too_short: "<error>Team name cannot be less then <fatal><min></fatal> characters.</error>"
   create_too_long: "<error>Team name cannot be more then <fatal><max></fatal> characters.</error>"
   create_invalid_characters: "<error>Team name cannot contain invalid characters.</error>"
 
-  name_already_exists: "<error>A team with this name already exists.</error>"
+  leave_cannot_owner: "<error>You cannot leave your own team.</error>"
 
-  invite_already_invited: "<fatal><target_team></fatal> <error>is already invited to the team.</error>"
+  invite_already_invited: "<fatal><target></fatal> <error>is already invited to the team.</error>"
   invite_not_invited: "<error>You are not invited to this team.</error>"
+  invite_team_full: "<error>This team is already full.</error>"
 
   ally_already_allied: "<error>Your team is already allied with <fatal><target_team></fatal>.</error>"
   ally_already_requested: "<fatal><target_team></fatal> <error>already has a pending ally request.</error>"
@@ -27,4 +30,13 @@ errors:
 
   team_not_found_name: "<error>Team not found with name <fatal><team></fatal>.</error>"
 
-create_success: "<primary>You have created team <secondary><team></secondary>!</primary>"
+create_success: "<primary>You have created team <secondary><name></secondary>!</primary>"
+rename_success: "<primary>You have renamed your team to <secondary><name></secondary>!</primary>"
+invite_announcement: "<primary><secondary><player></secondary> invited <secondary><target></secondary> to the team!</primary>"
+# usage of {team_id} is required instead of <team_id> due to minimessage limitations
+invite_received: "<primary>You have been invited to join team <secondary><team></secondary>!</primary><br><click:run_command:'/team accept \"id:{team_id}\"'><hover:show_text:'<success>Click to accept invite.</success>'><success>[Accept]</success></hover></click> <click:run_command:'/team decline \"id:{team_id}\"'><hover:show_text:'<error>Click to decline invite.</error>'><error>[Decline]</error></hover></click>"
+invite_accepted_announcement: "<primary><secondary><player></secondary> has joined the team!</primary>"
+invite_declined: "<primary>You have declined the team invite from <secondary><team></secondary>.</primary>"
+invite_declined_announcement: "<primary><secondary><player></secondary> declined the team invite.</primary>"
+leave_announcement: "<primary><secondary><player></secondary> has left the team.</primary>"
+leave_success: "<primary>You have left your team.</primary>"
