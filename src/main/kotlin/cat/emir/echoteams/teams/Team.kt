@@ -156,7 +156,7 @@ class Team(
     fun promote(player: OfflinePlayer? = null, target: OfflinePlayer) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
-            if (!isOwner(target)) throw TeamException.requiresOwner()
+            if (!isOwner(player)) throw TeamException.requiresOwner()
         }
         if (isOwner(target)) throw TeamException.cannotExecuteOnOwner()
         if (isAdmin(target)) throw TeamException.cannotExecuteOnAdmin()
@@ -171,7 +171,7 @@ class Team(
     fun demote(player: OfflinePlayer? = null, target: OfflinePlayer) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
-            if (!isOwner(target)) throw TeamException.requiresOwner()
+            if (!isOwner(player)) throw TeamException.requiresOwner()
         }
         if (isOwner(target)) throw TeamException.cannotExecuteOnOwner()
         if (isMember(target)) throw TeamException.cannotExecuteOnMember()
@@ -186,7 +186,7 @@ class Team(
     fun kick(player: OfflinePlayer? = null, target: OfflinePlayer) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
-            if (!canModerate(target)) throw TeamException.requiresAdminOrOwner()
+            if (!canModerate(player)) throw TeamException.requiresAdminOrOwner()
             if (isAdmin(player) && isAdmin(target)) throw TeamException.cannotExecuteOnAdminAsAdmin()
         }
         if (isOwner(target)) throw TeamException.cannotExecuteOnOwner()

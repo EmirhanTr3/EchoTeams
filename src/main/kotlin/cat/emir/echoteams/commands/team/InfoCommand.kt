@@ -1,9 +1,9 @@
 package cat.emir.echoteams.commands.team
 
 import cat.emir.echolib.command.PluginSubCommand
-import cat.emir.echolib.command.getPlayer
 import cat.emir.echolib.extensions.toComponent
 import cat.emir.echoteams.EchoTeams
+import cat.emir.echoteams.getPlayerIfTeam
 import cat.emir.echoteams.teams.Team
 import cat.emir.echoteams.teams.TeamException
 import cat.emir.echoteams.teams.team
@@ -48,29 +48,23 @@ class InfoCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
         }
     }
 
-    private fun getTeam(player: Player): Team? {
-        val team = player.team
-
-        if (team == null) {
-            player.sendMessage(plugin.lang.get("errors." + TeamException.Reason.NOT_IN_TEAM.name).toComponent(
-                Placeholder.unparsed("target", player.name)
-            ))
-            return null
-        }
-
-        return team
-    }
-
     fun infoSelf(ctx: CommandContext<CommandSourceStack>): Int {
-        val player = ctx.getPlayer() ?: return 1
-        val team = getTeam(player) ?: return 1
+        val player = ctx.getPlayerIfTeam() ?: return 1
+        val team = player.team!!
 
         player.sendMessage(buildInfoMessage(player, team))
         return 1
     }
 
     fun infoPlayer(ctx: CommandContext<CommandSourceStack>, target: Player): Int {
-        val team = getTeam(target) ?: return 1
+        val team = target.team
+
+        if (team == null) {
+            target.sendMessage(plugin.lang.get("errors." + TeamException.Reason.NOT_IN_TEAM.name).toComponent(
+                Placeholder.unparsed("target", target.name)
+            ))
+            return 1
+        }
 
         ctx.source.sender.sendMessage(buildInfoMessage(ctx.source.sender, team))
         return 1

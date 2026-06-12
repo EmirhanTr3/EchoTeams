@@ -4,10 +4,29 @@ import cat.emir.echolib.EchoPlugin
 import cat.emir.echolib.Language
 import cat.emir.echolib.PluginConfig
 import cat.emir.echolib.command.CommandLib
+import cat.emir.echolib.command.getPlayer
 import cat.emir.echolib.event.EventLoader
 import cat.emir.echolib.theme.ThemeManager
 import cat.emir.echoteams.database.TeamDatabase
 import cat.emir.echoteams.teams.TeamManager
+import cat.emir.echoteams.teams.team
+import com.mojang.brigadier.context.CommandContext
+import io.papermc.paper.command.brigadier.CommandSourceStack
+import org.bukkit.entity.Player
+
+/**
+ * returns the executor player if present, and has a team
+ */
+fun CommandContext<CommandSourceStack>.getPlayerIfTeam(): Player? {
+    val player = this.getPlayer() ?: return null
+    val team = player.team
+    if (team == null) {
+        this.source.sender.sendMessage(
+            EchoTeams.instance.lang.get("errors.not_in_team", listOf("target" to player.name)))
+        return null
+    }
+    return player
+}
 
 class EchoTeams : EchoPlugin() {
     companion object {

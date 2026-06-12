@@ -1,9 +1,8 @@
 package cat.emir.echoteams.commands.team
 
 import cat.emir.echolib.command.PluginSubCommand
-import cat.emir.echolib.command.getPlayer
-import cat.emir.echolib.extensions.toComponent
 import cat.emir.echoteams.EchoTeams
+import cat.emir.echoteams.getPlayerIfTeam
 import cat.emir.echoteams.teams.TeamException
 import cat.emir.echoteams.teams.team
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -22,14 +21,9 @@ class RenameCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
     }
 
     fun execute(ctx: CommandContext<CommandSourceStack>): Int {
-        val player = ctx.getPlayer() ?: return 1
+        val player = ctx.getPlayerIfTeam() ?: return 1
         val name = StringArgumentType.getString(ctx, "name")
-
-        val team = player.team
-        if (team == null) {
-            player.sendMessage(plugin.lang.get("errors.not_in_team", listOf("target" to player.name)))
-            return 1
-        }
+        val team = player.team!!
 
         if (TeamException.handle(player, listOf(
             "target" to player.name,
