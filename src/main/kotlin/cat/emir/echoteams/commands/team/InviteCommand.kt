@@ -32,14 +32,12 @@ class InviteCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.invite(player, target)
         }.isError) return 1
 
-        team.allMembers
-            .mapNotNull { plugin.server.getPlayer(it) }
-            .forEach {
-                it.sendMessage(plugin.lang.get("invite_announcement", listOf(
-                    "player" to player.name,
-                    "target" to target.name
-                )))
-            }
+        team.allOnlineMembers.forEach {
+            it.sendMessage(plugin.lang.get("invite_announcement", listOf(
+                "player" to player.name,
+                "target" to target.name
+            )))
+        }
 
         target.sendMessage(plugin.lang.get("invite_received")
             .replace("{team_id}", team.id)

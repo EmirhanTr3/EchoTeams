@@ -2,6 +2,7 @@ package cat.emir.echoteams.commands
 
 import cat.emir.echolib.command.PluginCommand
 import cat.emir.echoteams.EchoTeams
+import cat.emir.echoteams.commands.team.ChatCommand
 import cat.emir.echoteams.commands.team.CreateCommand
 import cat.emir.echoteams.commands.team.DemoteCommand
 import cat.emir.echoteams.commands.team.InfoCommand
@@ -32,6 +33,7 @@ class TeamCommand(plugin: EchoTeams) : PluginCommand<EchoTeams>(plugin) {
             subcommand(PromoteCommand(plugin).getCommand())
             subcommand(DemoteCommand(plugin).getCommand())
             subcommand(PvpCommand(plugin).getCommand())
+            subcommand(ChatCommand(plugin).getCommand())
 
             subcommand(ReloadCommand(plugin).getCommand())
             subcommand(TestCommand(plugin).getCommand())

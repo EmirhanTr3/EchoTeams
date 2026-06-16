@@ -46,3 +46,7 @@ promote_announcement: "<primary><secondary><target></secondary> has been promote
 demote_announcement: "<primary><secondary><target></secondary> has been demoted to <secondary>Member</secondary> by <secondary><player></secondary>!</primary>"
 pvp_enabled_announcement: "<primary><secondary><player></secondary> has <success>enabled</success> pvp between team members.</primary>"
 pvp_disabled_announcement: "<primary><secondary><player></secondary> has <error>disabled</error> pvp between team members.</primary>"
+
+team_chat_format: "<primary>[<secondary>TC</secondary>] <secondary><player></secondary>: <secondary><message></secondary></primary>"
+team_chat_enabled: "<primary>You have <success>enabled</success> team chat.</primary>"
+team_chat_disabled: "<primary>You have <error>disabled</error> team chat.</primary>"

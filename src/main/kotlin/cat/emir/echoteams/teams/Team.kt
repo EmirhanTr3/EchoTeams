@@ -1,8 +1,13 @@
 package cat.emir.echoteams.teams
 
+import cat.emir.echolib.extensions.toComponent
 import cat.emir.echoteams.EchoTeams
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Player
 import java.time.Instant
 import java.util.UUID
 
@@ -55,6 +60,11 @@ class Team(
 
     val allMembers: Set<UUID>
         get() = admins + members + owner
+
+    val allOnlineMembers: Set<Player>
+        get() = allMembers
+            .mapNotNull { plugin.server.getPlayer(it) }
+            .toSet()
 
     val size: Int
         get() = allMembers.size
@@ -354,5 +364,18 @@ class Team(
     fun setCoins(coins: Double) {
         this.coins = coins
         database.updateCoins(this, coins)
+    }
+
+    fun sendTeamChatMessage(player: Player, message: Component) {
+        sendTeamChatMessage(player, PlainTextComponentSerializer.plainText().serialize(message))
+    }
+
+    fun sendTeamChatMessage(player: Player, message: String) {
+        allOnlineMembers.forEach {
+            it.sendMessage(plugin.lang.get("team_chat_format").toComponent(
+                Placeholder.unparsed("player", player.name),
+                Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
+            ))
+        }
     }
 }

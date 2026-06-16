@@ -54,7 +54,7 @@ class EchoTeams : EchoPlugin() {
             .build()
 
         CommandLib.registerCommands(this, "cat.emir.echoteams.commands")
-        EventLoader.registerEvents(this, "cat.emir.echoteams.events")
+        EventLoader.registerEvents(this, "cat.emir.echoteams.listeners")
     }
 
     /**
