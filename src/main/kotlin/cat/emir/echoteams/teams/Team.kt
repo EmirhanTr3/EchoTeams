@@ -2,6 +2,8 @@ package cat.emir.echoteams.teams
 
 import cat.emir.echolib.extensions.toComponent
 import cat.emir.echoteams.EchoTeams
+import cat.emir.echoteams.dialogs.DisbandDialog
+import cat.emir.echoteams.dialogs.TransferDialog
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
@@ -17,11 +19,11 @@ class Team(
     var owner: UUID,
     val admins: MutableSet<UUID>,
     val members: MutableSet<UUID>,
-    @JvmField var coins: Double = 0.0,
+    @JvmField var level: Int = 1,
+    @JvmField var xp: Long = 0,
     var tag: String = name,
-    var tagColor: TextColor = TextColor.color(255, 255, 255),
+    var tagColor: TagColor = TagColor(TextColor.color(0xFFD59D), TextColor.color(0xF4A261)),
     var tagStyle: TagStyle = TagStyle.ROUND,
-    var tagUnlocked: Boolean = false,
     var tagEnabled: Boolean = false,
     @JvmField var maxMembers: Int = 6,
     var pvpEnabled: Boolean = false,
@@ -34,14 +36,28 @@ class Team(
     private val invites = mutableSetOf<UUID>()
     private val allyRequests = mutableSetOf<Team>()
 
-    /**
-     * also returns true if shop is disabled
-     */
     val isTagUnlocked: Boolean
-        get() = tagUnlocked || !plugin.config.rootNode.node("shop", "enabled").boolean
+        get() = level >= plugin.config.rootNode.node("tag", "required_level").int
 
     val fullTag: String
-        get() = "<${tagColor.asHexString()}>${tagStyle.start}$tag${tagStyle.end}</${tagColor.asHexString()}>"
+        get() = "<${tagColor.outside.asHexString()}>${tagStyle.start}<${tagColor.inside.asHexString()}>$tag</${tagColor.inside.asHexString()}>${tagStyle.end}</${tagColor.outside.asHexString()}>"
+
+    class TagColorPresets {
+        companion object {
+            val DEFAULT = TagColor(0xFFD59D, 0xF4A261)
+
+            fun values() = listOf("DEFAULT" to DEFAULT)
+        }
+    }
+
+    class TagColor(val inside: TextColor, val outside: TextColor) {
+        constructor(inside: Int, outside: Int) :
+            this(TextColor.color(inside), TextColor.color(outside))
+
+        override fun toString(): String {
+            return inside.asHexString() + ";" + outside.asHexString()
+        }
+    }
 
     class TagStyle(val key: String, val start: String, val end: String) {
         companion object {
@@ -52,9 +68,11 @@ class Team(
 
             private val VALUES = listOf(ROUND, SQUARE, BRACES, ANGLE)
 
-            fun fromKey(searchKey: String): TagStyle {
-                return VALUES.find { it.key == searchKey } ?: ROUND
+            fun fromKey(searchKey: String): TagStyle? {
+                return VALUES.find { it.key == searchKey }
             }
+
+            fun values(): List<TagStyle> = VALUES
         }
     }
 
@@ -125,16 +143,21 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun disband(player: OfflinePlayer?) {
+    fun disband(player: Player?, dialogConfirmed: Boolean = false) {
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
+
+            if (!dialogConfirmed) {
+                DisbandDialog(this).open(player)
+                return
+            }
         }
 
         database.deleteTeam(this.id)
     }
 
     @Throws(TeamException::class)
-    fun rename(player: OfflinePlayer?, name: String) {
+    fun rename(player: Player?, name: String) {
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
             checkNameRules(name)
@@ -149,21 +172,28 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun transferOwnership(player: OfflinePlayer? = null, target: OfflinePlayer) {
+    fun transferOwnership(player: Player? = null, target: OfflinePlayer, dialogConfirmed: Boolean = false) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
         }
         if (isOwner(target)) throw TeamException.cannotExecuteOnOwner()
 
+        if (!dialogConfirmed && player != null) {
+            TransferDialog(this, target).open(player)
+            return
+        }
+
         admins -= target.uniqueId
+        admins += owner
         members -= target.uniqueId
         owner = target.uniqueId
         database.updateOwner(this, target.uniqueId)
+        database.updateAdmins(this)
     }
 
     @Throws(TeamException::class)
-    fun promote(player: OfflinePlayer? = null, target: OfflinePlayer) {
+    fun promote(player: Player? = null, target: OfflinePlayer) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
@@ -178,7 +208,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun demote(player: OfflinePlayer? = null, target: OfflinePlayer) {
+    fun demote(player: Player? = null, target: OfflinePlayer) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
@@ -193,7 +223,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun kick(player: OfflinePlayer? = null, target: OfflinePlayer) {
+    fun kick(player: Player? = null, target: OfflinePlayer) {
         checkIfInTeam(target)
         if (player != null && checkIfInTeam(player)) {
             if (!canModerate(player)) throw TeamException.requiresAdminOrOwner()
@@ -211,7 +241,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun leave(player: OfflinePlayer) {
+    fun leave(player: Player) {
         if (player.team == null) throw TeamException.notInTeam()
         checkIfInTeam(player)
         if (isOwner(player)) throw TeamException.Leave.cannotLeaveAsOwner()
@@ -226,7 +256,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun invite(player: OfflinePlayer? = null, target: OfflinePlayer) {
+    fun invite(player: Player? = null, target: OfflinePlayer) {
         if (target.team != null) throw TeamException.alreadyInATeam()
         if (player != null && checkIfInTeam(player)) {
             if (!canModerate(player)) throw TeamException.requiresAdminOrOwner()
@@ -262,11 +292,13 @@ class Team(
      * returns 1 if accepted request
      */
     @Throws(TeamException::class)
-    fun ally(player: OfflinePlayer? = null, targetTeam: Team): Byte {
+    fun ally(player: Player? = null, targetTeam: Team): Byte {
         if (allies.contains(targetTeam)) throw TeamException.Ally.alreadyAllied()
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
         }
+
+        if (id == targetTeam.id) throw TeamException.Ally.cannotAllySelf()
 
         if (allyRequests.contains(targetTeam)) {
             throw TeamException.Ally.alreadyRequested()
@@ -284,10 +316,10 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun unally(player: OfflinePlayer?, targetTeam: Team) {
+    fun unally(player: Player?, targetTeam: Team) {
         if (!allies.contains(targetTeam)) throw TeamException.Ally.notAllied()
         if (player != null && checkIfInTeam(player)) {
-            if (!isOwner(player)) throw TeamException.Ally.alreadyRequested()
+            if (!isOwner(player)) throw TeamException.requiresOwner()
         }
 
         targetTeam.allies.remove(this)
@@ -297,7 +329,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun changeTag(player: OfflinePlayer? = null, newTag: String) {
+    fun changeTag(player: Player? = null, newTag: String) {
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
         }
@@ -307,17 +339,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun unlockTag(player: OfflinePlayer? = null) {
-        if (player != null && checkIfInTeam(player)) {
-            if (!isOwner(player)) throw TeamException.requiresOwner()
-        }
-
-        tagUnlocked = true
-        database.updateTagUnlocked(this, true)
-    }
-
-    @Throws(TeamException::class)
-    fun toggleTag(player: OfflinePlayer? = null, toggle: Boolean) {
+    fun toggleTag(player: Player? = null, toggle: Boolean) {
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
         }
@@ -327,7 +349,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun changeTagColor(player: OfflinePlayer? = null, color: TextColor) {
+    fun changeTagColor(player: Player? = null, color: TagColor) {
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
         }
@@ -337,7 +359,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun changeTagStyle(player: OfflinePlayer? = null, style: TagStyle) {
+    fun changeTagStyle(player: Player? = null, style: TagStyle) {
         if (player != null && checkIfInTeam(player)) {
             if (!isOwner(player)) throw TeamException.requiresOwner()
         }
@@ -347,7 +369,7 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun togglePvp(player: OfflinePlayer? = null, toggle: Boolean) {
+    fun togglePvp(player: Player? = null, toggle: Boolean) {
         if (player != null && checkIfInTeam(player)) {
             if (!canModerate(player)) throw TeamException.requiresAdminOrOwner()
         }
@@ -361,9 +383,38 @@ class Team(
         database.updateMaxMembers(this, maxMembers)
     }
 
-    fun setCoins(coins: Double) {
-        this.coins = coins
-        database.updateCoins(this, coins)
+    fun setLevel(level: Int) {
+        this.level = level
+        database.updateLevel(this, level)
+    }
+
+    fun setXP(xp: Long) {
+        this.xp = xp
+        database.updateXP(this, xp)
+    }
+
+    fun addXP(xp: Long) {
+        this.xp += xp
+
+        if (level < 50) {
+            val requiredXp = plugin.levelManager.getXpToNextLevel(level)
+
+            if (this.xp >= requiredXp) {
+                level++
+                this.xp -= requiredXp
+
+                val tagRequiredLevel = plugin.config.rootNode.node("tag", "required_level").int
+                allOnlineMembers.forEach {
+                    it.sendMessage(plugin.lang.get("level_up_announcement", listOf("level" to level.toString())))
+                    if (level == tagRequiredLevel) {
+                        it.sendMessage(plugin.lang.get("level_up_unlocked_tag_hint", listOf()))
+                    }
+                }
+            }
+        }
+
+        database.updateLevel(this, level)
+        database.updateXP(this, this.xp)
     }
 
     fun sendTeamChatMessage(player: Player, message: Component) {
@@ -373,6 +424,20 @@ class Team(
     fun sendTeamChatMessage(player: Player, message: String) {
         allOnlineMembers.forEach {
             it.sendMessage(plugin.lang.get("team_chat_format").toComponent(
+                Placeholder.unparsed("player", player.name),
+                Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
+            ))
+        }
+    }
+
+    fun sendAllyChatMessage(player: Player, allyTeam: Team, message: Component) {
+        sendAllyChatMessage(player, allyTeam, PlainTextComponentSerializer.plainText().serialize(message))
+    }
+
+    fun sendAllyChatMessage(player: Player, allyTeam: Team, message: String) {
+        (allOnlineMembers + allyTeam.allOnlineMembers).forEach {
+            it.sendMessage(plugin.lang.get("ally_chat_format").toComponent(
+                Placeholder.unparsed("team", name),
                 Placeholder.unparsed("player", player.name),
                 Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
             ))

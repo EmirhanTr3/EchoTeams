@@ -27,6 +27,7 @@ errors:
   ally_already_allied: "<error>Your team is already allied with <fatal><target_team></fatal>.</error>"
   ally_already_requested: "<fatal><target_team></fatal> <error>already has a pending ally request.</error>"
   ally_not_allied: "<error>Your team is not allied with <fatal><target_team></fatal></error>"
+  ally_cannot_self: "<error>You cannot ally with your own team.</error>"
 
   team_not_found_name: "<error>Team not found with name <fatal><team></fatal>.</error>"
 
@@ -50,3 +51,22 @@ pvp_disabled_announcement: "<primary><secondary><player></secondary> has <error>
 team_chat_format: "<primary>[<secondary>TC</secondary>] <secondary><player></secondary>: <secondary><message></secondary></primary>"
 team_chat_enabled: "<primary>You have <success>enabled</success> team chat.</primary>"
 team_chat_disabled: "<primary>You have <error>disabled</error> team chat.</primary>"
+
+ally_announcement: "<primary><secondary><player></secondary> sent a request to <secondary><target_team></secondary> to become an ally!</primary>"
+# usage of {target_team_id} is required instead of <target_team_id> due to minimessage limitations
+ally_received: "<primary><secondary><target_team></secondary> is requesting to become an ally with your team!</primary><br><click:run_command:'/team ally add \"id:{target_team_id}\"'><hover:show_text:'<success>Click to accept request.</success>'><success>[Accept]</success></hover></click>"
+ally_accepted_announcement: "<primary>You are now allied with <secondary><target_team></secondary>!</primary>"
+unally_announcement: "<primary>You are no longer allied with <secondary><target_team></secondary>!</primary>"
+ally_chat_format: "<primary>[<secondary>AC</secondary>] [<secondary><team></secondary>] <secondary><player></secondary>: <secondary><message></secondary></primary>"
+ally_chat_enabled: "<primary>You have <success>enabled</success> ally chat with <secondary><target_team></secondary>.</primary>"
+ally_chat_disabled: "<primary>You have <error>disabled</error> ally chat with <secondary><target_team></secondary>.</primary>"
+
+disband_announcement: "<primary>Your team has been disbanded!</primary>"
+transfer_announcement: "<primary>Your team's ownership has been transferred to <secondary><new_owner></secondary>!</primary>"
+
+level_up_announcement: "<primary>Your team has leveled up to <secondary><level></secondary>!</primary>"
+level_up_unlocked_tag_hint: "<gray><i>You can now toggle team tag with <u>/team tag toggle</u>.</i></gray>"
+
+tag_enabled_announcement: "<primary>Your team's tag has been <success>enabled</success> by <secondary><player></secondary>.</primary>"
+tag_disabled_announcement: "<primary>Your team's tag has been <error>disabled</error> by <secondary><player></secondary>.</primary>"
+tag_change_announcement: "<primary>Your team's tag has been changed to <full_tag> by <secondary><player></secondary>.</primary>"

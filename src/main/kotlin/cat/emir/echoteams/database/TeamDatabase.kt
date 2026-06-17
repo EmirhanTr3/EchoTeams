@@ -24,11 +24,11 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
             owner VARCHAR(36) NOT NULL,
             admins TEXT NOT NULL,
             members TEXT NOT NULL,
-            coins DOUBLE NOT NULL,
+            level INTEGER NOT NULL,
+            xp BIGINT NOT NULL,
             tag VARCHAR(64) NOT NULL,
             tag_color VARCHAR(16) NOT NULL,
             tag_style VARCHAR(32) NOT NULL,
-            tag_unlocked BOOLEAN NOT NULL,
             tag_enabled BOOLEAN NOT NULL,
             max_members INTEGER NOT NULL,
             pvp_enabled BOOLEAN NOT NULL,
@@ -39,8 +39,8 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
 
     private val INSERT_TEAM = """
         INSERT INTO teams (
-            id, name, owner, admins, members, coins, tag, tag_color, 
-            tag_style, tag_unlocked, tag_enabled, max_members, pvp_enabled, allies, created_at
+            id, name, owner, admins, members, level, xp, tag, tag_color, 
+            tag_style, tag_enabled, max_members, pvp_enabled, allies, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """.trimIndent()
 
@@ -48,11 +48,11 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
 
     private val UPDATE_NAME = "UPDATE teams SET name = ? WHERE id = ?"
     private val UPDATE_OWNER = "UPDATE teams SET owner = ? WHERE id = ?"
-    private val UPDATE_COINS = "UPDATE teams SET coins = ? WHERE id = ?"
+    private val UPDATE_LEVEL = "UPDATE teams SET level = ? WHERE id = ?"
+    private val UPDATE_XP = "UPDATE teams SET xp = ? WHERE id = ?"
     private val UPDATE_TAG = "UPDATE teams SET tag = ? WHERE id = ?"
     private val UPDATE_TAG_COLOR = "UPDATE teams SET tag_color = ? WHERE id = ?"
     private val UPDATE_TAG_STYLE = "UPDATE teams SET tag_style = ? WHERE id = ?"
-    private val UPDATE_TAG_UNLOCKED = "UPDATE teams SET tag_unlocked = ? WHERE id = ?"
     private val UPDATE_TAG_ENABLED = "UPDATE teams SET tag_enabled = ? WHERE id = ?"
     private val UPDATE_MAX_MEMBERS = "UPDATE teams SET max_members = ? WHERE id = ?"
     private val UPDATE_PVP_ENABLED = "UPDATE teams SET pvp_enabled = ? WHERE id = ?"
@@ -88,15 +88,21 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
 
                     val name = rs.getString("name")
                     val owner = UUID.fromString(rs.getString("owner"))
-                    val coins = rs.getDouble("coins")
+                    val level = rs.getInt("level")
+                    val xp = rs.getLong("xp")
                     val tag = rs.getString("tag")
-                    val tagUnlocked = rs.getBoolean("tag_unlocked")
                     val tagEnabled = rs.getBoolean("tag_enabled")
                     val maxMembers = rs.getInt("max_members")
                     val pvpEnabled = rs.getBoolean("pvp_enabled")
 
-                    val tagColor = TextColor.fromHexString(rs.getString("tag_color")) ?: TextColor.color(255, 255, 255)
+                    val tagColor = rs.getString("tag_color").split(";").let {
+                        Team.TagColor(
+                            TextColor.fromHexString(it[0]) ?: TextColor.color(0xFFD59D),
+                            TextColor.fromHexString(it[1]) ?: TextColor.color(0xF4A261)
+                        )
+                    }
                     val tagStyle = Team.TagStyle.fromKey(rs.getString("tag_style"))
+                        ?: Team.TagStyle.ROUND
 
                     val createdAt = Instant.ofEpochMilli(rs.getLong("created_at"))
 
@@ -118,11 +124,11 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
                         owner = owner,
                         admins = admins,
                         members = members,
-                        coins = coins,
+                        level = level,
+                        xp = xp,
                         tag = tag,
                         tagColor = tagColor,
                         tagStyle = tagStyle,
-                        tagUnlocked = tagUnlocked,
                         tagEnabled = tagEnabled,
                         maxMembers = maxMembers,
                         pvpEnabled = pvpEnabled,
@@ -164,11 +170,11 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
                     statement.setString(3, team.owner.toString())
                     statement.setString(4, adminsJson)
                     statement.setString(5, membersJson)
-                    statement.setDouble(6, team.coins)
-                    statement.setString(7, team.tag)
-                    statement.setString(8, team.tagColor.asHexString())
-                    statement.setString(9, team.tagStyle.key)
-                    statement.setBoolean(10, team.tagUnlocked)
+                    statement.setInt(6, team.level)
+                    statement.setLong(7, team.xp)
+                    statement.setString(8, team.tag)
+                    statement.setString(9, team.tagColor.toString())
+                    statement.setString(10, team.tagStyle.key)
                     statement.setBoolean(11, team.tagEnabled)
                     statement.setInt(12, team.maxMembers)
                     statement.setBoolean(13, team.pvpEnabled)
@@ -220,16 +226,16 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
         executeUpdateAsync(UPDATE_OWNER, team.id) { it.setString(1, newOwner.toString()) }
     }
 
-    fun updateCoins(team: Team, coins: Double) {
-        executeUpdateAsync(UPDATE_COINS, team.id) { it.setDouble(1, coins) }
+    fun updateLevel(team: Team, level: Int) {
+        executeUpdateAsync(UPDATE_LEVEL, team.id) { it.setInt(1, level) }
+    }
+
+    fun updateXP(team: Team, xp: Long) {
+        executeUpdateAsync(UPDATE_XP, team.id) { it.setLong(1, xp) }
     }
 
     fun updateTag(team: Team, newTag: String) {
         executeUpdateAsync(UPDATE_TAG, team.id) { it.setString(1, newTag) }
-    }
-
-    fun updateTagUnlocked(team: Team, isUnlocked: Boolean) {
-        executeUpdateAsync(UPDATE_TAG_UNLOCKED, team.id) { it.setBoolean(1, isUnlocked) }
     }
 
     fun updateTagEnabled(team: Team, isEnabled: Boolean) {
@@ -244,8 +250,8 @@ class TeamDatabase(val plugin: EchoTeams) : FileDatabase(plugin, "database") {
         executeUpdateAsync(UPDATE_PVP_ENABLED, team.id) { it.setBoolean(1, isEnabled) }
     }
 
-    fun updateTagColor(team: Team, newColor: TextColor) {
-        executeUpdateAsync(UPDATE_TAG_COLOR, team.id) { it.setString(1, newColor.asHexString()) }
+    fun updateTagColor(team: Team, newColor: Team.TagColor) {
+        executeUpdateAsync(UPDATE_TAG_COLOR, team.id) { it.setString(1, newColor.toString()) }
     }
 
     fun updateTagStyle(team: Team, newStyle: Team.TagStyle) {

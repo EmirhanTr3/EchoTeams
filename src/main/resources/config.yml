@@ -2,20 +2,16 @@ name:
   min_length: 3
   max_length: 7
   regex: "[A-z0-9]+"
-  unique: false
+  unique: true
 
 max_members: 6
 
 tag:
-  format: "<start><name><end>"
+  required_level: 3
   # controls if the tag should be able to be different from the team name
   independent: false
 
-shop:
-  enabled: true
-
-  # <amount> coins given (per online player)? every <interval> ticks
-  coins:
-    interval: 200
-    amount: 1
-    per_online_player: true
+  color:
+    custom:
+      required_level: 10
+      require_permission: true

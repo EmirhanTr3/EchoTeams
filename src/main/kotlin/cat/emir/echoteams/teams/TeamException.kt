@@ -33,7 +33,8 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
 
         ALLY_ALREADY_ALLIED,
         ALLY_ALREADY_REQUESTED,
-        ALLY_NOT_ALLIED
+        ALLY_NOT_ALLIED,
+        ALLY_CANNOT_SELF
     }
 
     class HandleResult<T>(val status: Status, val data: T?) {
@@ -122,6 +123,7 @@ class TeamException(val reason: Reason, message: String) : Exception(message) {
             fun alreadyAllied() = TeamException(Reason.ALLY_ALREADY_ALLIED, "targets are already allied")
             fun alreadyRequested() = TeamException(Reason.ALLY_ALREADY_REQUESTED, "already sent ally request to target")
             fun notAllied() = TeamException(Reason.ALLY_NOT_ALLIED, "targets are not allied")
+            fun cannotAllySelf() = TeamException(Reason.ALLY_CANNOT_SELF, "targets cannot be same")
         }
     }
 }

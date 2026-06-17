@@ -8,11 +8,13 @@ import cat.emir.echolib.command.getPlayer
 import cat.emir.echolib.event.EventLoader
 import cat.emir.echolib.theme.ThemeManager
 import cat.emir.echoteams.database.TeamDatabase
+import cat.emir.echoteams.managers.LevelManager
 import cat.emir.echoteams.teams.TeamManager
 import cat.emir.echoteams.teams.team
 import com.mojang.brigadier.context.CommandContext
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.entity.Player
+import java.text.DecimalFormat
 
 /**
  * returns the executor player if present, and has a team
@@ -28,6 +30,10 @@ fun CommandContext<CommandSourceStack>.getPlayerIfTeam(): Player? {
     return player
 }
 
+fun Number.withCommas(): String {
+    return DecimalFormat("#,###").format(this)
+}
+
 class EchoTeams : EchoPlugin() {
     companion object {
         lateinit var instance: EchoTeams private set
@@ -36,6 +42,7 @@ class EchoTeams : EchoPlugin() {
     val config = PluginConfig(this, "config.yml")
     val lang = Language(this, "lang.yml")
     val teamDatabase = TeamDatabase(this)
+    val levelManager = LevelManager(this)
     val teamManager = TeamManager(this)
 
     override fun onEnable() {
@@ -43,6 +50,7 @@ class EchoTeams : EchoPlugin() {
         config.load()
         lang.load()
         teamDatabase.load()
+        levelManager.load()
 
         ThemeManager.builder(this)
             .addColor("primary", 0xF4A261)
