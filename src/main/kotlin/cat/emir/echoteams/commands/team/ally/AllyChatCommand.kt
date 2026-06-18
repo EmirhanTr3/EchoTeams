@@ -1,7 +1,6 @@
-package cat.emir.echoteams.commands.team
+package cat.emir.echoteams.commands.team.ally
 
 import cat.emir.echolib.command.PluginSubCommand
-import cat.emir.echolib.command.getPlayer
 import cat.emir.echolib.extensions.toComponent
 import cat.emir.echoteams.EchoTeams
 import cat.emir.echoteams.arguments.TeamArgument

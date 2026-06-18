@@ -5,7 +5,7 @@ import kotlin.math.pow
 import kotlin.math.roundToLong
 
 class LevelManager(val plugin: EchoTeams) {
-    private val MAX_LEVEL = 50
+    val MAX_LEVEL = 50
     private val BASE_XP = 500
     private val CURVE_EXPONENT = 1.5
 

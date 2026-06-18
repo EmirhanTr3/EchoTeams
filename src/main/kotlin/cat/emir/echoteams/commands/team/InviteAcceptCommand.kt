@@ -31,9 +31,7 @@ class InviteAcceptCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugi
             team.acceptInvite(player)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("invite_accepted_announcement", listOf("player" to player.name)))
-        }
+        team.sendMessage(plugin.lang.get("invite_accepted_announcement", listOf("player" to player.name)))
 
         return 1
     }

@@ -2,7 +2,7 @@ package cat.emir.echoteams.listeners
 
 import cat.emir.echolib.event.EchoEvent
 import cat.emir.echoteams.EchoTeams
-import cat.emir.echoteams.commands.team.AllyChatCommand
+import cat.emir.echoteams.commands.team.ally.AllyChatCommand
 import cat.emir.echoteams.commands.team.ChatCommand
 import cat.emir.echoteams.teams.team
 import io.papermc.paper.event.player.AsyncChatEvent

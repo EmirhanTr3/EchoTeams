@@ -38,9 +38,7 @@ class TransferDialog(val team: Team, val newOwner: OfflinePlayer) {
                                 team.transferOwnership(player, newOwner, true)
                             }.isError) return@DialogActionCallback
 
-                            team.allOnlineMembers.forEach {
-                                it.sendMessage(team.plugin.lang.get("transfer_announcement", listOf("new_owner" to newOwner.nameOrUniqueId)))
-                            }
+                            team.sendMessage(team.plugin.lang.get("transfer_announcement", listOf("new_owner" to newOwner.nameOrUniqueId)))
                         },
                         ClickCallback.Options.builder()
                             .uses(1)

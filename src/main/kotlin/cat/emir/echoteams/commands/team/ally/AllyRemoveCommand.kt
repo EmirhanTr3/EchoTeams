@@ -1,4 +1,4 @@
-package cat.emir.echoteams.commands.team
+package cat.emir.echoteams.commands.team.ally
 
 import cat.emir.echolib.command.PluginSubCommand
 import cat.emir.echoteams.EchoTeams
@@ -30,13 +30,8 @@ class AllyRemoveCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin)
             team.unally(player, targetTeam)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("unally_announcement", listOf("target_team" to targetTeam.name)))
-        }
-
-        targetTeam.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("unally_announcement", listOf("target_team" to team.name)))
-        }
+        team.sendMessage(plugin.lang.get("unally_announcement", listOf("target_team" to targetTeam.name)))
+        targetTeam.sendMessage(plugin.lang.get("unally_announcement", listOf("target_team" to team.name)))
 
         return 1
     }

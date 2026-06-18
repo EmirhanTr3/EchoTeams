@@ -31,10 +31,7 @@ class InviteDeclineCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plug
             team.declineInvite(player)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("invite_declined_announcement", listOf("player" to player.name)))
-        }
-
+        team.sendMessage(plugin.lang.get("invite_declined_announcement", listOf("player" to player.name)))
         player.sendMessage(plugin.lang.get("invite_declined", listOf("team" to team.name)))
 
         return 1

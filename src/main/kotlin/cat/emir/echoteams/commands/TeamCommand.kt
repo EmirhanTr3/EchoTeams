@@ -2,28 +2,10 @@ package cat.emir.echoteams.commands
 
 import cat.emir.echolib.command.PluginCommand
 import cat.emir.echoteams.EchoTeams
-import cat.emir.echoteams.commands.team.AllyAddCommand
-import cat.emir.echoteams.commands.team.AllyChatCommand
-import cat.emir.echoteams.commands.team.ChatCommand
-import cat.emir.echoteams.commands.team.CreateCommand
-import cat.emir.echoteams.commands.team.DemoteCommand
-import cat.emir.echoteams.commands.team.InfoCommand
-import cat.emir.echoteams.commands.team.InviteAcceptCommand
-import cat.emir.echoteams.commands.team.InviteCommand
-import cat.emir.echoteams.commands.team.InviteDeclineCommand
-import cat.emir.echoteams.commands.team.KickCommand
-import cat.emir.echoteams.commands.team.LeaveCommand
-import cat.emir.echoteams.commands.team.PromoteCommand
-import cat.emir.echoteams.commands.team.PvpCommand
-import cat.emir.echoteams.commands.team.ReloadCommand
-import cat.emir.echoteams.commands.team.RenameCommand
-import cat.emir.echoteams.commands.team.AllyRemoveCommand
-import cat.emir.echoteams.commands.team.DisbandCommand
-import cat.emir.echoteams.commands.team.TransferCommand
-import cat.emir.echoteams.commands.team.tag.TagColorCommand
-import cat.emir.echoteams.commands.team.tag.TagSetCommand
-import cat.emir.echoteams.commands.team.tag.TagStyleCommand
-import cat.emir.echoteams.commands.team.tag.TagToggleCommand
+import cat.emir.echoteams.commands.team.*
+import cat.emir.echoteams.commands.team.admin.*
+import cat.emir.echoteams.commands.team.ally.*
+import cat.emir.echoteams.commands.team.tag.*
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
 
@@ -57,6 +39,20 @@ class TeamCommand(plugin: EchoTeams) : PluginCommand<EchoTeams>(plugin) {
                 subcommand(TagSetCommand(plugin).getCommand())
                 subcommand(TagStyleCommand(plugin).getCommand())
                 subcommand(TagColorCommand(plugin).getCommand())
+            }
+
+            subcommand("admin") {
+                requires { it.sender.hasPermission("echoteams.admin") }
+                subcommand(AdminSetMaxMembersCommand(plugin).getCommand())
+                subcommand(AdminLevelCommand(plugin).getCommand())
+                subcommand(AdminXPCommand(plugin).getCommand())
+                subcommand(AdminRenameCommand(plugin).getCommand())
+                subcommand(AdminInviteCommand(plugin).getCommand())
+                subcommand(AdminKickCommand(plugin).getCommand())
+                subcommand(AdminPromoteCommand(plugin).getCommand())
+                subcommand(AdminDemoteCommand(plugin).getCommand())
+                subcommand(AdminPvpCommand(plugin).getCommand())
+                subcommand(AdminJoinCommand(plugin).getCommand())
             }
 
             subcommand(ReloadCommand(plugin).getCommand())

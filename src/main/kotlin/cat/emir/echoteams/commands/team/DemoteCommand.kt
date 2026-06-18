@@ -31,12 +31,10 @@ class DemoteCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.demote(player, target)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("demote_announcement", listOf(
-                "player" to player.name,
-                "target" to target.nameOrUniqueId
-            )))
-        }
+        team.sendMessage(plugin.lang.get("demote_announcement", listOf(
+            "player" to player.name,
+            "target" to target.nameOrUniqueId
+        )))
 
         return 1
     }

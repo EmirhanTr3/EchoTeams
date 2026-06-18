@@ -26,10 +26,7 @@ class LeaveCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.leave(player)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("leave_announcement", listOf("player" to player.name)))
-        }
-
+        team.sendMessage(plugin.lang.get("leave_announcement", listOf("player" to player.name)))
         player.sendMessage(plugin.lang.get("leave_success").toComponent())
 
         return 1

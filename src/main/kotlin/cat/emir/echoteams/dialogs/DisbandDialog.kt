@@ -36,9 +36,7 @@ class DisbandDialog(val team: Team) {
                                 team.disband(player, true)
                             }.isError) return@DialogActionCallback
 
-                            team.allOnlineMembers.forEach {
-                                it.sendMessage(team.plugin.lang.get("disband_announcement", listOf()))
-                            }
+                            team.sendMessage(team.plugin.lang.get("disband_announcement", listOf()))
                         },
                         ClickCallback.Options.builder()
                             .uses(1)

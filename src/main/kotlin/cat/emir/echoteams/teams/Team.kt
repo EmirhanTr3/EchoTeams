@@ -393,28 +393,41 @@ class Team(
         database.updateXP(this, xp)
     }
 
+    @Throws(TeamException::class)
+    fun forceJoin(target: OfflinePlayer) {
+        if (target.team != null) throw TeamException.alreadyInATeam()
+
+        members += target.uniqueId
+        database.updateMembers(this)
+    }
+
     fun addXP(xp: Long) {
         this.xp += xp
 
-        if (level < 50) {
+        if (level < plugin.levelManager.MAX_LEVEL) {
             val requiredXp = plugin.levelManager.getXpToNextLevel(level)
 
             if (this.xp >= requiredXp) {
                 level++
                 this.xp -= requiredXp
 
+                database.updateLevel(this, level)
+
                 val tagRequiredLevel = plugin.config.rootNode.node("tag", "required_level").int
-                allOnlineMembers.forEach {
-                    it.sendMessage(plugin.lang.get("level_up_announcement", listOf("level" to level.toString())))
-                    if (level == tagRequiredLevel) {
-                        it.sendMessage(plugin.lang.get("level_up_unlocked_tag_hint", listOf()))
-                    }
+                sendMessage(plugin.lang.get("level_up_announcement", listOf("level" to level.toString())))
+                if (level == tagRequiredLevel) {
+                    sendMessage(plugin.lang.get("level_up_unlocked_tag_hint", listOf()))
                 }
             }
         }
 
-        database.updateLevel(this, level)
         database.updateXP(this, this.xp)
+    }
+
+    fun sendMessage(message: Component) {
+        allOnlineMembers.forEach {
+            it.sendMessage(message)
+        }
     }
 
     fun sendTeamChatMessage(player: Player, message: Component) {
@@ -422,12 +435,10 @@ class Team(
     }
 
     fun sendTeamChatMessage(player: Player, message: String) {
-        allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("team_chat_format").toComponent(
-                Placeholder.unparsed("player", player.name),
-                Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
-            ))
-        }
+        sendMessage(plugin.lang.get("team_chat_format").toComponent(
+            Placeholder.unparsed("player", player.name),
+            Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
+        ))
     }
 
     fun sendAllyChatMessage(player: Player, allyTeam: Team, message: Component) {

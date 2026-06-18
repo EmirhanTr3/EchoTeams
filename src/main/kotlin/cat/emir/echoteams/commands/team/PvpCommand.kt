@@ -25,12 +25,10 @@ class PvpCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.togglePvp(player, !team.pvpEnabled)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get(
-                if (team.pvpEnabled) "pvp_enabled_announcement" else "pvp_disabled_announcement",
-                listOf("player" to player.name)
-            ))
-        }
+        team.sendMessage(plugin.lang.get(
+            if (team.pvpEnabled) "pvp_enabled_announcement" else "pvp_disabled_announcement",
+            listOf("player" to player.name)
+        ))
 
         return 1
     }

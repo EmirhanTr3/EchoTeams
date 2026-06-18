@@ -33,7 +33,7 @@ class RenameCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.rename(player, name)
         }.isError) return 1
 
-        player.sendMessage(plugin.lang.get("rename_success", listOf("name" to team.name)))
+        team.sendMessage(plugin.lang.get("rename_announcement", listOf("name" to team.name)))
 
         return 1
     }

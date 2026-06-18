@@ -32,12 +32,10 @@ class KickCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.kick(player, target)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("kick_announcement", listOf(
-                "player" to player.name,
-                "target" to target.nameOrUniqueId
-            )))
-        }
+        team.sendMessage(plugin.lang.get("kick_announcement", listOf(
+            "player" to player.name,
+            "target" to target.nameOrUniqueId
+        )))
 
         target.sendMessage(plugin.lang.get("kick_received", listOf("team" to team.name)))
 

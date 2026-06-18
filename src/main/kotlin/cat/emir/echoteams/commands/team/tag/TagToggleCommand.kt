@@ -25,12 +25,10 @@ class TagToggleCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) 
             team.toggleTag(player, !team.tagEnabled)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get(
-                if (team.tagEnabled) "tag_enabled_announcement" else "tag_disabled_announcement",
-                listOf("player" to player.name)
-            ))
-        }
+        team.sendMessage(plugin.lang.get(
+            if (team.tagEnabled) "tag_enabled_announcement" else "tag_disabled_announcement",
+            listOf("player" to player.name)
+        ))
 
         return 1
     }

@@ -1,4 +1,4 @@
-package cat.emir.echoteams.commands.team
+package cat.emir.echoteams.commands.team.ally
 
 import cat.emir.echolib.command.PluginSubCommand
 import cat.emir.echolib.extensions.toComponent
@@ -34,12 +34,10 @@ class AllyAddCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
 
         // sent request
         if (result == 0.toByte()) {
-            team.allOnlineMembers.forEach {
-                it.sendMessage(plugin.lang.get("ally_announcement", listOf(
-                    "player" to player.name,
-                    "target_team" to targetTeam.name
-                )))
-            }
+            team.sendMessage(plugin.lang.get("ally_announcement", listOf(
+                "player" to player.name,
+                "target_team" to targetTeam.name
+            )))
 
             val owner = plugin.server.getPlayer(targetTeam.owner)
             owner?.sendMessage(plugin.lang.get("ally_received")
@@ -51,13 +49,8 @@ class AllyAddCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
 
         // accepted request
         } else {
-            team.allOnlineMembers.forEach {
-                it.sendMessage(plugin.lang.get("ally_accepted_announcement", listOf("target_team" to targetTeam.name)))
-            }
-
-            targetTeam.allOnlineMembers.forEach {
-                it.sendMessage(plugin.lang.get("ally_accepted_announcement", listOf("target_team" to team.name)))
-            }
+            team.sendMessage(plugin.lang.get("ally_accepted_announcement", listOf("target_team" to targetTeam.name)))
+            targetTeam.sendMessage(plugin.lang.get("ally_accepted_announcement", listOf("target_team" to team.name)))
         }
 
         return 1

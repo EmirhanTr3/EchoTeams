@@ -45,12 +45,10 @@ class TagStyleCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
             team.changeTagStyle(player, style)
         }.isError) return 1
 
-        team.allOnlineMembers.forEach {
-            it.sendMessage(plugin.lang.get("tag_change_announcement").toComponent(
-                Placeholder.parsed("full_tag", team.fullTag),
-                Placeholder.unparsed("player", player.name)
-            ))
-        }
+        team.sendMessage(plugin.lang.get("tag_change_announcement").toComponent(
+            Placeholder.parsed("full_tag", team.fullTag),
+            Placeholder.unparsed("player", player.name)
+        ))
 
         return 1
     }
