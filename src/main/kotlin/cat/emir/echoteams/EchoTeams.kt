@@ -66,30 +66,6 @@ class EchoTeams : EchoPlugin() {
 
         CommandLib.registerCommands(this, "cat.emir.echoteams.commands")
         EventLoader.registerEvents(this, "cat.emir.echoteams.listeners")
-
-        printCommandTree(TeamCommand(this).getCommand().build())
-
-    }
-
-    private fun printCommandTree(root: CommandNode<*>) {
-        logger.info(root.name + " (" + root::class.java.getSimpleName() + ")")
-        val children: List<CommandNode<*>> = root.getChildren().toList()
-        for (i in children.indices) {
-            val isLast = (i == children.size - 1)
-            printNode(children[i], "", isLast)
-        }
-    }
-
-    private fun printNode(node: CommandNode<*>, prefix: String?, isLast: Boolean) {
-        logger.info(
-            prefix + (if (isLast) "└── " else "├── ") + node.name + " (" + node::class.java.getSimpleName() + ")"
-        )
-        val childPrefix = prefix + (if (isLast) "    " else "│   ")
-        val children: List<CommandNode<*>> = node.getChildren().toList()
-        for (i in children.indices) {
-            val isChildLast = (i == children.size - 1)
-            printNode(children[i], childPrefix, isChildLast)
-        }
     }
 
     /**
