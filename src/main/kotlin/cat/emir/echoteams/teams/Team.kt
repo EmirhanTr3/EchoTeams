@@ -1,7 +1,12 @@
 package cat.emir.echoteams.teams
 
 import cat.emir.echolib.extensions.toComponent
+import cat.emir.echoteams.Constants
 import cat.emir.echoteams.EchoTeams
+import cat.emir.echoteams.api.events.AllyChatEvent
+import cat.emir.echoteams.api.events.TeamChatEvent
+import cat.emir.echoteams.commands.team.admin.AdminSocialSpyCommand
+import cat.emir.echoteams.commands.team.ally.AllyChatCommand
 import cat.emir.echoteams.dialogs.DisbandDialog
 import cat.emir.echoteams.dialogs.TransferDialog
 import net.kyori.adventure.text.Component
@@ -42,12 +47,10 @@ class Team(
     val fullTag: String
         get() = "<${tagColor.outside.asHexString()}>${tagStyle.start}<${tagColor.inside.asHexString()}>$tag</${tagColor.inside.asHexString()}>${tagStyle.end}</${tagColor.outside.asHexString()}>"
 
-    class TagColorPresets {
-        companion object {
-            val DEFAULT = TagColor(0xFFD59D, 0xF4A261)
+    object TagColorPresets {
+        val DEFAULT = TagColor(0xFFD59D, 0xF4A261)
 
-            fun values() = listOf("DEFAULT" to DEFAULT)
-        }
+        fun values() = listOf("DEFAULT" to DEFAULT)
     }
 
     class TagColor(val inside: TextColor, val outside: TextColor) {
@@ -91,6 +94,7 @@ class Team(
     fun isAdmin(target: OfflinePlayer): Boolean = admins.contains(target.uniqueId)
     fun isMember(target: OfflinePlayer): Boolean = members.contains(target.uniqueId)
     fun isInTeam(target: OfflinePlayer): Boolean = allMembers.contains(target.uniqueId)
+    fun isInTeam(uuid: UUID): Boolean = allMembers.contains(uuid)
 
     fun canModerate(target: OfflinePlayer): Boolean = isOwner(target) || isAdmin(target)
 
@@ -143,14 +147,23 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun disband(player: Player?, dialogConfirmed: Boolean = false) {
-        if (player != null && checkIfInTeam(player)) {
-            if (!isOwner(player)) throw TeamException.requiresOwner()
+    fun disband(player: Player, dialogConfirmed: Boolean = false) {
+        checkIfInTeam(player)
+        if (!isOwner(player)) throw TeamException.requiresOwner()
 
-            if (!dialogConfirmed) {
-                DisbandDialog(this).open(player)
-                return
-            }
+        if (!dialogConfirmed) {
+            DisbandDialog(this).open(player)
+            return
+        }
+
+        database.deleteTeam(this.id)
+    }
+
+    @Throws(TeamException::class)
+    fun adminDisband(admin: Player, dialogConfirmed: Boolean = false) {
+        if (!dialogConfirmed) {
+            DisbandDialog(this, true).open(admin)
+            return
         }
 
         database.deleteTeam(this.id)
@@ -172,15 +185,32 @@ class Team(
     }
 
     @Throws(TeamException::class)
-    fun transferOwnership(player: Player? = null, target: OfflinePlayer, dialogConfirmed: Boolean = false) {
+    fun transferOwnership(player: Player, target: OfflinePlayer, dialogConfirmed: Boolean = false) {
+        checkIfInTeam(player)
         checkIfInTeam(target)
-        if (player != null && checkIfInTeam(player)) {
-            if (!isOwner(player)) throw TeamException.requiresOwner()
-        }
+        if (!isOwner(player)) throw TeamException.requiresOwner()
         if (isOwner(target)) throw TeamException.cannotExecuteOnOwner()
 
-        if (!dialogConfirmed && player != null) {
+        if (!dialogConfirmed) {
             TransferDialog(this, target).open(player)
+            return
+        }
+
+        admins -= target.uniqueId
+        admins += owner
+        members -= target.uniqueId
+        owner = target.uniqueId
+        database.updateOwner(this, target.uniqueId)
+        database.updateAdmins(this)
+    }
+
+    @Throws(TeamException::class)
+    fun adminTransferOwnership(admin: Player, target: OfflinePlayer, dialogConfirmed: Boolean = false) {
+        checkIfInTeam(target)
+        if (isOwner(target)) throw TeamException.cannotExecuteOnOwner()
+
+        if (!dialogConfirmed) {
+            TransferDialog(this, target, true).open(admin)
             return
         }
 
@@ -430,13 +460,23 @@ class Team(
         }
     }
 
-    fun sendTeamChatMessage(player: Player, message: Component) {
+    fun sendTeamChatMessage(player: Player?, message: Component) {
         sendTeamChatMessage(player, PlainTextComponentSerializer.plainText().serialize(message))
     }
 
-    fun sendTeamChatMessage(player: Player, message: String) {
+    fun sendTeamChatMessage(player: Player?, message: String) {
+        val event = TeamChatEvent(player, this, message)
+        plugin.server.pluginManager.callEvent(event)
+        if (event.isCancelled) return
+
         sendMessage(plugin.lang.get("team_chat_format").toComponent(
-            Placeholder.unparsed("player", player.name),
+            Placeholder.unparsed("player", player?.name ?: "Server"),
+            Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
+        ))
+
+        sendSocialSpyMessage(plugin.lang.get("admin_social_spy_team_chat_format").toComponent(
+            Placeholder.unparsed("team", name),
+            Placeholder.unparsed("player", player?.name ?: "Server"),
             Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
         ))
     }
@@ -446,12 +486,40 @@ class Team(
     }
 
     fun sendAllyChatMessage(player: Player, allyTeam: Team, message: String) {
+        val event = AllyChatEvent(player, this, allyTeam, message)
+        plugin.server.pluginManager.callEvent(event)
+        if (event.isCancelled) return
+
         (allOnlineMembers + allyTeam.allOnlineMembers).forEach {
             it.sendMessage(plugin.lang.get("ally_chat_format").toComponent(
                 Placeholder.unparsed("team", name),
+                Placeholder.unparsed("target_team", allyTeam.name),
                 Placeholder.unparsed("player", player.name),
                 Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
             ))
+        }
+
+        sendSocialSpyMessage(plugin.lang.get("admin_social_spy_ally_chat_format").toComponent(
+            Placeholder.unparsed("team", name),
+            Placeholder.unparsed("target_team", allyTeam.name),
+            Placeholder.unparsed("player", player.name),
+            Placeholder.component("message", PlainTextComponentSerializer.plainText().deserialize(message))
+        ))
+    }
+
+    private fun sendSocialSpyMessage(message: Component) {
+        plugin.server.consoleSender.sendMessage(message)
+
+        for (uuid in AdminSocialSpyCommand.toggledPlayers) {
+            if (isInTeam(uuid)) continue
+            val player = plugin.server.getPlayer(uuid) ?: continue
+
+            if (!player.hasPermission(Constants.ADMIN_PERMISSION)) {
+                AllyChatCommand.toggledPlayers.remove(player.uniqueId)
+                continue
+            }
+
+            player.sendMessage(message)
         }
     }
 }

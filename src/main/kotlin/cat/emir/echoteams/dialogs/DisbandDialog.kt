@@ -14,13 +14,13 @@ import net.kyori.adventure.text.event.ClickCallback
 import org.bukkit.entity.Player
 
 @Suppress("UnstableApiUsage")
-class DisbandDialog(val team: Team) {
+class DisbandDialog(val team: Team, val admin: Boolean = false) {
 
     fun open(player: Player) {
         player.showDialog(Dialog.create { dialog -> dialog.empty()
-            .base(DialogBase.builder("<error>Confirm Team Disband</error>".toComponent())
+            .base(DialogBase.builder("<error>${if (admin) "[Admin] " else ""}Confirm Team Disband</error>".toComponent())
                 .body(listOf(
-                    DialogBody.plainMessage("<primary>By clicking on <success>Confirm</success> you are confirming deletion of your team <secondary>${team.name}</secondary>.</primary>".toComponent(), 400),
+                    DialogBody.plainMessage("<primary>By clicking on <success>Confirm</success> you are confirming deletion of ${if (!admin) "your " else ""}team <secondary>${team.name}</secondary>.</primary>".toComponent(), 400),
                     DialogBody.plainMessage("<primary>This decision is <u><secondary>final</secondary></u> and cannot be reversed.</primary>".toComponent(), 400)
                 ))
                 .build()
@@ -33,10 +33,16 @@ class DisbandDialog(val team: Team) {
                             if (audience !is Player) return@DialogActionCallback
 
                             if (TeamException.handle(player) {
-                                team.disband(player, true)
+                                if (admin) team.adminDisband(player, true)
+                                else team.disband(player, true)
                             }.isError) return@DialogActionCallback
 
                             team.sendMessage(team.plugin.lang.get("disband_announcement", listOf()))
+                            if (admin) {
+                                player.sendMessage(team.plugin.lang.get("admin_disband_success", listOf(
+                                    "team" to team.name
+                                )))
+                            }
                         },
                         ClickCallback.Options.builder()
                             .uses(1)

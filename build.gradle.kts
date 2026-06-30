@@ -28,6 +28,8 @@ tasks {
     runServer {
         minecraftVersion("1.21.11")
         jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
+        systemProperty("stdout.encoding", "UTF-8")
+        systemProperty("stderr.encoding", "UTF-8")
     }
 
     jar.get().enabled = false

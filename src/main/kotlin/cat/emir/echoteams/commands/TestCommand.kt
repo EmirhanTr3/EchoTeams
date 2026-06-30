@@ -2,6 +2,7 @@ package cat.emir.echoteams.commands
 
 import cat.emir.echolib.command.PluginSubCommand
 import cat.emir.echolib.extensions.toComponent
+import cat.emir.echoteams.Constants
 import cat.emir.echoteams.EchoTeams
 import cat.emir.echoteams.teams.TeamException
 import com.mojang.brigadier.arguments.StringArgumentType
@@ -13,7 +14,7 @@ class TestCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
 
     override fun getCommand(): LiteralArgumentBuilder<CommandSourceStack> {
         return command("test") {
-            requires { it.sender.hasPermission("echoteams.admin") }
+            requires { it.sender.hasPermission(Constants.ADMIN_PERMISSION) }
             subcommand("lang") {
                 subcommand("error") {
                     subcommand("all") {

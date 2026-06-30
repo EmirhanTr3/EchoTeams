@@ -2,6 +2,7 @@ package cat.emir.echoteams.commands.team
 
 import cat.emir.echolib.command.PluginSubCommand
 import cat.emir.echolib.extensions.toComponent
+import cat.emir.echoteams.Constants
 import cat.emir.echoteams.EchoTeams
 import cat.emir.echoteams.arguments.nameOrUniqueId
 import cat.emir.echoteams.getPlayerIfTeam
@@ -102,7 +103,7 @@ class InfoCommand(plugin: EchoTeams) : PluginSubCommand<EchoTeams>(plugin) {
         val tagRequiredLevel = plugin.config.rootNode.node("tag", "required_level").int
 
         return """
-            <primary>Team <secondary>${team.name}</secondary> (<secondary>${team.size}/${team.maxMembers}</secondary>) ${if (player.hasPermission("echoteams.admin")) "(<hover:show_text:'<success>Click to copy team id.</success>'><click:copy_to_clipboard:${team.id}><secondary>${team.id}</secondary></click></hover>)" else ""}</primary>
+            <primary>Team <secondary>${team.name}</secondary> (<secondary>${team.size}/${team.maxMembers}</secondary>) ${if (player.hasPermission(Constants.ADMIN_PERMISSION)) "(<hover:show_text:'<success>Click to copy team id.</success>'><click:copy_to_clipboard:${team.id}><secondary>${team.id}</secondary></click></hover>)" else ""}</primary>
             <primary>Owner: <secondary>${buildPlayerList(setOf(team.owner))}</secondary></primary>
             ${
                 if (team.admins.isNotEmpty())

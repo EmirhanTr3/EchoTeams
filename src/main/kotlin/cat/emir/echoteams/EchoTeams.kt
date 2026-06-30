@@ -7,14 +7,17 @@ import cat.emir.echolib.command.CommandLib
 import cat.emir.echolib.command.getPlayer
 import cat.emir.echolib.event.EventLoader
 import cat.emir.echolib.theme.ThemeManager
+import cat.emir.echoteams.commands.TeamCommand
 import cat.emir.echoteams.database.TeamDatabase
 import cat.emir.echoteams.managers.LevelManager
 import cat.emir.echoteams.teams.TeamManager
 import cat.emir.echoteams.teams.team
 import com.mojang.brigadier.context.CommandContext
+import com.mojang.brigadier.tree.CommandNode
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.entity.Player
 import java.text.DecimalFormat
+
 
 /**
  * returns the executor player if present, and has a team
@@ -63,6 +66,30 @@ class EchoTeams : EchoPlugin() {
 
         CommandLib.registerCommands(this, "cat.emir.echoteams.commands")
         EventLoader.registerEvents(this, "cat.emir.echoteams.listeners")
+
+        printCommandTree(TeamCommand(this).getCommand().build())
+
+    }
+
+    private fun printCommandTree(root: CommandNode<*>) {
+        logger.info(root.name + " (" + root::class.java.getSimpleName() + ")")
+        val children: List<CommandNode<*>> = root.getChildren().toList()
+        for (i in children.indices) {
+            val isLast = (i == children.size - 1)
+            printNode(children[i], "", isLast)
+        }
+    }
+
+    private fun printNode(node: CommandNode<*>, prefix: String?, isLast: Boolean) {
+        logger.info(
+            prefix + (if (isLast) "└── " else "├── ") + node.name + " (" + node::class.java.getSimpleName() + ")"
+        )
+        val childPrefix = prefix + (if (isLast) "    " else "│   ")
+        val children: List<CommandNode<*>> = node.getChildren().toList()
+        for (i in children.indices) {
+            val isChildLast = (i == children.size - 1)
+            printNode(children[i], childPrefix, isChildLast)
+        }
     }
 
     /**
